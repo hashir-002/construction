@@ -1,0 +1,273 @@
+MongoDB collections (derived from the Mongoose models in src/models):
+
+{
+    companies {
+        _id: uid (PK),
+        company_name: text,
+        company_code: text, unique,
+        owner_name: text,
+        phone: text,
+        email: text,
+        address: text,
+        created_at: timestamp
+    },
+    users: {
+        _id: uid (PK),
+        company_id: FK -> companies.id,
+        full_name: text,
+        phone: text,
+        email: text,
+        password: text,
+        role: text [enum: owner, site_manager, accountant, other, admin],
+        account_type: text [enum: "vendor", "service", "transport", "company", "admin"],
+        is_active: boolean,
+        created_at: timestamp
+    },
+    projects: {
+        _id: uid (PK),
+        company_id: FK -> companies.id,
+        project_name: text,
+        client_name: text,
+        address: text,
+        contract_amount: number,
+        estimated_budget: number,
+        project_balance: number,
+        project_expenses: number,
+        floors: number,
+        start_date: date,
+        expected_end_date: date,
+        status: text [enum: not_started, ongoing, paused, completed],
+        manager_id: FK -> users._id
+    },
+    workers: {
+        _id: uid (PK),
+        company_id: FK -> companies._id,
+        project_id: FK -> projects._id,
+        full_name: text,
+        phone: text,
+        wage_amount: number,
+        due_wage_amount: number,
+        worker_type: text [enum: mason, helper, electrician, carpenter, plumber, supervisor]
+    },
+    labour_attendance: {
+        _id: uid (PK),
+        worker_id: FK -> workers._id,
+        attendance_date: date,
+        status: text [enum: present, absent],
+        overtime_hours: float,
+        recorded_by: FK -> users._id,
+        is_paid: boolean,
+
+    },
+    wage_records: {
+        _id: uid (PK),
+        worker_id: FK -> workers._id,
+        project_id: FK -> projects._id,
+        wage_date: date,
+        amount: number,
+    },
+    materials: {
+        _id: uid (PK),
+        company_id: FK -> companies._id,
+        project_id: FK -> projects._id,
+        material_name: text,
+        category: text,
+        unit: text,
+    },
+    stock_transactions: {
+        _id: uid(PK),
+        project_id: FK -> projects._id,
+        material_id: FK -> materials._id,
+        supplier_name: text (required for purchases),
+        transaction_type: text [enum: purchase, consumed, returned],
+        quantity: number,
+        unit_price: number,
+        discount: number,
+        total_amount: number,
+        transaction_date: date,
+        recorded_by: FK -> users._id
+    },
+    stock_request: {
+        _id: uid (PK),
+        company_id: FK -> companies._id,
+        project_id: FK -> projects._id,
+        request_from: FK -> users._id,
+        req_from: FK -> users._id,
+        material_id: FK -> materials._id,
+        quantity: number,
+        status: text, [enum: sent, approved]
+    },
+
+    boq_items: {
+      _id: uid (PK),
+      project_id: FK -> projects._id,
+      item_name: text,
+      description: text,
+      unit: text,
+      estimated_quantity: float,
+      estimated_rate: float,
+      estimated_amount: float
+    },
+
+    progress_updates: {
+        _id: uid (PK),
+        project_id: FK -> projects._id,
+        title: text,
+        description: text,
+        completion_percentage: number,
+        updated_date: date,
+        status: text, [enum: 'pending', 'ongoing', 'completed']
+        recorded_by: FK -> users._id,
+    },
+    progress_photos: {
+        _id: uid (PK),
+        project_id: FK -> projects._id,
+        progress_id: FK -> progress_updates._id,
+        image_url: text,
+    }
+    parties: {
+         _id: uid (PK),
+         company_id: FK -> companies._id,
+         project_id: FK -> projects._id,
+         name: text,
+         party_type: text, [enum: "vendor", "supplier", "contractor", "client", "subcontractor"]
+         phone: text,
+         address: text,
+         vendor_id: FK -> vendors._id,
+         provider_id : FK -> service_providers._id, 
+    },
+
+   financial_transactions: {
+     _id: uid (PK),
+     company_id: FK -> companies._id,
+     project_id: FK -> projects._id,
+     party_id: FK -> parties._id,
+     transaction_type: text, [enum: "income", "expense", "due"]
+     category: text, [enum: "material_purchase", "labour_wage", "transport","machines", "electricity", "client_payment", "maintenance" ]
+     amount: text,
+     stock_transaction_id: FK -> stock_transactions._id,
+     labour_id: workers._id,
+     transaction_date: date,
+     recorded_by: FK -> users._id,
+   },
+   subscription: {
+    _id: uid (PK),
+    company_id: FK -> companies._id,
+    vendor_id: Fk -> vendors._id,
+    service_provider_id: Fk -> service_providers._id,
+    subscription_type: text, [enum: 'company', 'vendor', 'service']
+    plan: text,
+    amount: float,
+    start_date: date,
+    end_date: date,
+    is_active: boolean
+   },
+
+
+
+   //service providor or vendor tables.
+   vendors: {
+    _id: uid (PK),
+    owner_id: FK -> users._id,
+    shop_name: text,
+    material_type: text,
+    address: text,
+    city: text,
+    pincode: text,
+    location_link: text,
+    description: text,
+    is_active: boolean,
+   },
+
+   service_providers: {
+    _id: uid (PK),
+    owner_id: FK -> users._id,
+    business_name: text,
+    address: text,
+    city: text,
+    pincode: text,
+    service_area: text,
+    is_active: boolean
+   },
+
+   transport_providers: {
+     _id: uid (PK),
+     owner_id: FK -> users._id,
+     business_name: text,
+     address: text,
+     city: text,
+     pincode: text,
+     is_active: boolean,
+   },
+
+   products: {
+    _id: uid (PK),
+    vendor_id: FK -> vendors._id,
+    product_name: text,
+    category: text,
+    brand: text,
+    description: text,
+    unit: text,
+    price: float,
+    stock_quantity: float,
+    image_url: text,
+    is_available: boolean,
+    updated_at: timestamp,
+   },
+
+   //orders and booking
+   requests: {
+    _id: uid (PK),
+    company_id: FK -> companies._id,
+    project_id: FK -> projects._id,
+    material_id: FK -> materials._id,
+    vendor_id: FK -> vendors._id,
+    product_id: fk -> products._id,
+    provider_id: FK -> service_providers._id,
+    request_type: text, [enum: "product_order", "shop_visit", "service_booking"]
+    quantity: float,
+    requested_date: date,
+    pickup_address: text,
+    delivery_address: text,
+    quoted_price: float,
+    final_price: float,
+    final_agreed: boolean, {default: false}
+    status: text,
+    created_by: text
+   },
+
+   deliveries: {
+    _id: uid (PK),
+    company_id: FK -> companies._id,
+    project_id: Fk -> projects._id,
+    vendor_id: FK -> vendors._id,
+    product_id: FK -> products._id,
+    request_id: FK -> requests._id,
+    quantity: float,
+    status: text,
+    delivered_date: date,
+   },
+
+   receipts: {
+    _id: uid (PK),
+    request_id: FK -> requests._id,
+    receipt_number: text, unique,
+    payer_id: FK -> companies._id,
+    receiver_id: FK -> users._id,
+    amount_received: float,
+    product_id: FK -> products._id,
+    product_quantity: float,
+    provider_id: FK -> service_providers._id,
+    due_amount: float,
+   }
+}
+
+
+
+Notes:
+
+- `PK` means primary key.
+- `FK` means a Mongoose ObjectId reference. MongoDB does not enforce these references as relational foreign-key constraints.
+- Mongoose also adds its internal `__v` version field unless schema settings disable it.
+- All collections have a `created_at` timestamp. Only `products` have an `updated_at` timestamp.
+
