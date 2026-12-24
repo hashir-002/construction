@@ -1,7 +1,10 @@
 import 'dotenv/config';
+import { createServer } from 'node:http';
 import express from 'express';
 import cors from 'cors';
 import { connectDatabase } from './src/config/db.js';
+import { broadcastChanges } from './src/middleware/broadcastChanges.js';
+import { createSocketServer } from './src/realtime/socket.js';
 import authRoutes from './src/routes/authRoutes.js';
 import companyRoutes from './src/routes/ownerRoutes/companyRoutes.js';
 import projectRoutes from './src/routes/ownerRoutes/projectRoutes.js';
@@ -34,8 +37,11 @@ if (!tokenSecret || tokenSecret.length < 32) {
 }
 
 const app = express();
+const httpServer = createServer(app);
+const io = createSocketServer(httpServer);
 app.use(cors());
 app.use(express.json());
+app.use(broadcastChanges(io));
 app.use('/api/v1', authRoutes);
 app.use('/api/v1', companyRoutes);
 app.use('/api/v1', projectRoutes);
@@ -60,7 +66,7 @@ app.use('/api/v1', serviceRequestRoutes);
 app.use('/api/v1', adminUsersRoutes);
 app.use('/api/v1', adminSubscriptionRoutes);
 
-app.listen(process.env.PORT || 5000, () => console.log(`Server listening on ${process.env.PORT || 5000}`));
+httpServer.listen(process.env.PORT || 5000, () => console.log(`Server listening on ${process.env.PORT || 5000}`));
 
 async function connectWithRetry() {
   try {

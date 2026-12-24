@@ -113,6 +113,47 @@ export async function login(req, res) {
   }
 }
 
+export function getProfile(req, res) {
+  return res.json({ user: userResponse(req.user) });
+}
+
+export async function updateProfile(req, res) {
+  const body = req.body ?? {};
+  const fields = Object.keys(body);
+  if (!fields.length || fields.some(field => !['full_name', 'email', 'phone'].includes(field))) {
+    return res.status(400).json({ message: 'Provide only full_name, email, or phone' });
+  }
+
+  const updates = {};
+  for (const field of fields) {
+    const value = field === 'phone' ? normalizePhone(body[field]) : typeof body[field] === 'string'
+      ? body[field].trim()
+      : '';
+    if (!value || (field === 'email' && !/^\S+@\S+\.\S+$/.test(value))) {
+      return res.status(400).json({ message: `Invalid ${field}` });
+    }
+    updates[field] = value;
+  }
+
+  try {
+    const user = await User.findByIdAndUpdate(req.user._id, { $set: updates }, {
+      returnDocument: 'after',
+      runValidators: true,
+    });
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    return res.json({ user: userResponse(user) });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'Phone number already registered' });
+    }
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ message: error.message });
+    }
+    console.error('Profile update failed:', error);
+    return res.status(500).json({ message: 'Could not update profile' });
+  }
+}
+
 export function logout(req, res) {
   return res.status(200).json({
     message: 'Logged out successfully. Remove the token from client storage.',
