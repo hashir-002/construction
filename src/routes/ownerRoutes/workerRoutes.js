@@ -4,6 +4,7 @@ import {
   clearDue,
   deleteWorker,
   getAllWorkers,
+  getWorkerAttendance,
   getWorkerDetails,
   markAttendance,
   updateWorker,
@@ -15,6 +16,7 @@ const router = Router();
 router.post('/owner/add-worker', requireAuth, requiredOwner, addWorker);
 router.get('/owner/get-all-workers/:id', requireAuth, requiredOwner, getAllWorkers);
 router.get('/owner/get-worker-details/:id', requireAuth, requiredOwner, getWorkerDetails);
+router.get('/owner/get-worker-attendance/:id', requireAuth, requiredOwner, getWorkerAttendance);
 router.patch('/owner/update-worker/:id', requireAuth, requiredOwner, updateWorker);
 router.delete('/owner/delete-worker/:id', requireAuth, requiredOwner, deleteWorker);
 router.post('/owner/mark-attendance/:id', requireAuth, requiredOwner, markAttendance);

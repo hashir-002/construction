@@ -78,6 +78,10 @@ export async function getCompany(req, res) {
 }
 
 export async function addCompany(req, res) {
+  if (req.user.company_id) {
+    return res.status(409).json({ message: 'This owner already has a company' });
+  }
+
   const {
     company_name,
     company_code,
@@ -107,12 +111,12 @@ export async function addCompany(req, res) {
 
     try {
       const updatedOwner = await User.findOneAndUpdate(
-        { _id: req.user._id, role: 'owner' },
+        { _id: req.user._id, role: 'owner', company_id: null },
         { $set: { company_id: company._id } },
         { returnDocument: 'after', runValidators: true }
       );
       if (!updatedOwner) {
-        throw new Error('Logged-in owner could not be updated');
+        throw Object.assign(new Error('Could not link company. Reload your workspace and try again.'), { statusCode: 409 });
       }
       req.user = updatedOwner;
     } catch (error) {
@@ -129,6 +133,9 @@ export async function addCompany(req, res) {
       company_id: req.user.company_id,
     });
   } catch (error) {
+    if (error.statusCode === 409) {
+      return res.status(409).json({ message: error.message });
+    }
     if (error.code === 11000) {
       return res.status(409).json({ message: 'Company code already exists' });
     }

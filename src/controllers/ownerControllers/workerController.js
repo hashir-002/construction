@@ -127,6 +127,33 @@ export async function getWorkerDetails(req, res) {
   }
 }
 
+export async function getWorkerAttendance(req, res) {
+  if (!ensureOwnerHasCompany(req, res)) return;
+  if (!hasValidId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid worker id' });
+  }
+
+  try {
+    const worker = await Worker.findOne({
+      _id: req.params.id,
+      company_id: req.user.company_id,
+    });
+
+    if (!worker) {
+      return res.status(404).json({ message: 'Worker not found' });
+    }
+
+    const attendance = await LabourAttendance.find({
+      worker_id: worker._id,
+    }).sort({ attendance_date: -1 });
+
+    return res.status(200).json({ attendance });
+  } catch (error) {
+    console.error('Worker attendance retrieval failed:', error);
+    return res.status(500).json({ message: 'Could not retrieve worker attendance' });
+  }
+}
+
 export async function updateWorker(req, res) {
   if (!ensureOwnerHasCompany(req, res)) return;
   if (!hasValidId(req.params.id)) {
