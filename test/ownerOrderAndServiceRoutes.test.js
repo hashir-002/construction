@@ -19,8 +19,10 @@ test('owner order and service routes expose the expected HTTP methods and paths'
     { method: 'patch', path: '/owner/bid-price/:id' },
     { method: 'get', path: '/owner/get-deliveries/:id' },
     { method: 'delete', path: '/owner/cancel-order/:id' },
+    { method: 'delete', path: '/owner/cancel-booking/:id' },
     { method: 'post', path: '/owner/send-visit-request' },
     { method: 'get', path: '/owner/get-all-requests' },
+    { method: 'get', path: '/owner/get-project-services/:id' },
     { method: 'post', path: '/owner/book-service' },
   ]);
 });

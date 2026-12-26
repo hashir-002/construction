@@ -220,25 +220,29 @@ export async function getDeliveries(req, res) {
   }
 }
 
-export async function cancelOrder(req, res) {
+async function cancelSentRequest(req, res, request_type, label) {
   if (!ensureOwnerHasCompany(req, res)) return;
-
-  try {
-    const request = await Request.findOne({
-      _id: req.params.id,
-      company_id: req.user.company_id,
-      request_type: 'product_order',
-    });
-    if (!request) return res.status(404).json({ message: 'Order not found' });
-    if (request.status !== 'sent') {
-      return res.status(409).json({ message: "can't delete order at this point" });
-    }
-
-    await Request.deleteOne({ _id: request._id, status: 'sent' });
-    return res.status(200).json({ message: 'Order cancelled successfully' });
-  } catch (error) {
-    return handleError(error, res, 'Could not cancel order');
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid request id' });
   }
+
+  const filter = { _id: req.params.id, company_id: req.user.company_id, request_type };
+  try {
+    const cancelled = await Request.findOneAndDelete({ ...filter, status: 'sent' });
+    if (cancelled) return res.status(200).json({ message: `${label} cancelled successfully` });
+    if (!await Request.exists(filter)) return res.status(404).json({ message: `${label} not found` });
+    return res.status(409).json({ message: 'Only sent requests can be cancelled.' });
+  } catch (error) {
+    return handleError(error, res, `Could not cancel ${label.toLowerCase()}`);
+  }
+}
+
+export async function cancelOrder(req, res) {
+  return cancelSentRequest(req, res, 'product_order', 'Order');
+}
+
+export async function cancelBooking(req, res) {
+  return cancelSentRequest(req, res, { $in: ['shop_visit', 'service_booking'] }, 'Booking');
 }
 
 export async function sendVisitRequest(req, res) {
@@ -281,6 +285,25 @@ export async function getAllRequests(req, res) {
     return res.status(200).json({ requests });
   } catch (error) {
     return handleError(error, res, 'Could not retrieve requests');
+  }
+}
+
+export async function getProjectServices(req, res) {
+  if (!ensureOwnerHasCompany(req, res)) return;
+
+  try {
+    const project = await ownedProject(req.params.id, req.user.company_id);
+    if (!project) return res.status(404).json({ message: 'Project not found' });
+
+    const city = project.city?.trim();
+    if (!city) return res.status(200).json({ providers: [] });
+    const providers = await ServiceProvider.find({ city, is_active: true })
+      .collation({ locale: 'en', strength: 2 })
+      .select('business_name address city pincode service_area')
+      .sort({ business_name: 1, _id: 1 });
+    return res.status(200).json({ providers });
+  } catch (error) {
+    return handleError(error, res, 'Could not retrieve service providers');
   }
 }
 
