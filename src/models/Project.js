@@ -7,6 +7,7 @@ const projectSchema = new mongoose.Schema({
   project_name: { type: String, required: true, trim: true },
   client_name: { type: String, trim: true },
   address: { type: String, trim: true },
+  city: { type: String, trim: true },
   contract_amount: { type: Number, min: 0 },
   estimated_budget: { type: Number, min: 0 },
   project_balance: { type: Number, min: 0, default: 0 },
