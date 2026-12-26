@@ -6,6 +6,7 @@ import {
   getAllRequests,
   getDeliveries,
   getMyOrders,
+  getProductDetails,
   getProducts,
   orderProduct,
   sendVisitRequest,
@@ -15,6 +16,7 @@ import { requireAuth, requiredOwner } from '../../middleware/requireAuth.js';
 const router = Router();
 
 router.get('/owner/get-products', requireAuth, requiredOwner, getProducts);
+router.get('/owner/get-product-details/:id', requireAuth, requiredOwner, getProductDetails);
 router.post('/owner/order-product/:id', requireAuth, requiredOwner, orderProduct);
 router.get('/owner/get-my-orders', requireAuth, requiredOwner, getMyOrders);
 router.patch('/owner/bid-price/:id', requireAuth, requiredOwner, bidPrice);

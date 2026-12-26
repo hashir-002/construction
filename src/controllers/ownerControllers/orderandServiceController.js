@@ -64,6 +64,27 @@ export async function getProducts(req, res) {
   }
 }
 
+export async function getProductDetails(req, res) {
+  const productId = req.params.id;
+  if (!mongoose.isValidObjectId(productId)) {
+    return res.status(400).json({ message: 'Invalid product id' });
+  }
+
+  try {
+    const product = await Product.findById(productId).populate({
+      path: 'vendor_id',
+      populate: { path: 'owner_id', select: 'full_name phone email' },
+    });
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    return res.status(200).json({ product });
+  } catch (error) {
+    return handleError(error, res, 'Could not retrieve product details');
+  }
+}
+
 export async function orderProduct(req, res) {
   if (!ensureOwnerHasCompany(req, res)) return;
 

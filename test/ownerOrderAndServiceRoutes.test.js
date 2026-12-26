@@ -13,6 +13,7 @@ test('owner order and service routes expose the expected HTTP methods and paths'
 
   assert.deepEqual(registeredRoutes, [
     { method: 'get', path: '/owner/get-products' },
+    { method: 'get', path: '/owner/get-product-details/:id' },
     { method: 'post', path: '/owner/order-product/:id' },
     { method: 'get', path: '/owner/get-my-orders' },
     { method: 'patch', path: '/owner/bid-price/:id' },
