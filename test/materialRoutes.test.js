@@ -16,6 +16,7 @@ test('owner material routes expose the expected HTTP methods and paths', () => {
     { method: 'delete', path: '/owner/delete-material/:id' },
     { method: 'post', path: '/owner/add-purchased-material-transaction/:id' },
     { method: 'post', path: '/owner/add-material-consumption/:id' },
+    { method: 'get', path: '/owner/get-material-consumption/:id' },
     {
       method: 'get',
       path: '/owner/get-purchase-transactions/:id/material/:materialId',

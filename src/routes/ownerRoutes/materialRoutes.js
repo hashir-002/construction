@@ -5,6 +5,7 @@ import {
   addPurchasedMaterialTransaction,
   acceptStockRequest,
   deleteMaterial,
+  getMaterialConsumption,
   getMaterials,
   getPurchaseTransactions,
   getStockRequests,
@@ -27,6 +28,12 @@ router.post(
   requireAuth,
   requiredOwner,
   addMaterialConsumption
+);
+router.get(
+  '/owner/get-material-consumption/:id',
+  requireAuth,
+  requiredOwner,
+  getMaterialConsumption
 );
 router.get(
   '/owner/get-purchase-transactions/:id/material/:materialId',

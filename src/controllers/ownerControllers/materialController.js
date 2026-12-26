@@ -363,6 +363,36 @@ export async function addMaterialConsumption(req, res) {
   }
 }
 
+export async function getMaterialConsumption(req, res) {
+  if (!ensureOwnerHasCompany(req, res)) return;
+  if (!isValidId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid material id' });
+  }
+
+  try {
+    const material = await Material.findOne({
+      _id: req.params.id,
+      company_id: req.user.company_id,
+    });
+    if (!material) {
+      return res.status(404).json({ message: 'Material not found' });
+    }
+
+    const stockTransactions = await StockTransaction.find({
+      project_id: material.project_id,
+      material_id: material._id,
+      transaction_type: 'consumed',
+    }).sort({ transaction_date: -1, created_at: -1 });
+
+    return res.status(200).json({
+      material,
+      stock_transactions: stockTransactions,
+    });
+  } catch (error) {
+    return handleError(error, res, 'Could not retrieve material consumption');
+  }
+}
+
 export async function getPurchaseTransactions(req, res) {
   if (!ensureOwnerHasCompany(req, res)) return;
   const { id: projectId, materialId } = req.params;
